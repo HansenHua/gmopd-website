@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GMOPD · Multi-Teacher On-Policy Distillation via Gated Meta-Learning</title>
+<meta name="description" content="GMOPD trains one student from specialized language models with a shared low-rank update and teacher-specific rank gates. Explore the method and six-domain Qwen3 results.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="flow.js"></script>
+<script defer src="benchmarks.js"></script>
+<script defer src="page.js"></script>
+</head>
+<body>
+<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/></symbol>
+<symbol id="paper" viewBox="0 0 24 24"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10zM13 3v7h7M8 14h8M8 17h5"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="quote" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 13c0-5 2.4-8 7-9l.8 2.6c-2.8.9-4 2.3-4.2 4.5H10V20H2zm12 0c0-5 2.4-8 7-9l.8 2.6c-2.8.9-4 2.3-4.2 4.5H22V20h-8z"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path d="M8 6v12M16 6v12" stroke-width="3.5"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8z" fill="currentColor" stroke="none"/></symbol>
+</svg>
+<header>
+  <div class="bar">
+    <a href="#overview" class="brand"><img src="mark.svg" width="33" height="33" alt="">GMOPD</a>
+    <nav id="links" aria-label="Navigation">
+      <a data-zh="概览" href="#overview" aria-current="location">Overview</a>
+      <a data-zh="方法" href="#method">Method</a>
+      <a data-zh="实验结果" href="#results">Results</a>
+      <a data-zh="引用" href="#citation">Citation</a>
+    </nav>
+    <div class="tools">
+      <button id="language" type="button"><svg><use href="#globe"/></svg><span data-zh="English">中文</span></button>
+      <button id="menu-toggle" type="button" aria-label="Navigation" aria-controls="links" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+    </div>
+  </div>
+</header>
+<main>
+<section id="overview">
+  <div class="intro">
+    <div class="venue">ICLR 2027</div>
+    <h1 lang="en"><span>Multi-Teacher</span> <span>On-Policy</span> Distillation<br>via <em>Gated Meta-Learning</em></h1>
+    <h1 lang="zh-CN" hidden>基于门控元学习的<br><em>多教师在线策略蒸馏</em></h1>
+    <div class="authors"><span>Xingyuan Hua<sup>1</sup></span><span>Sheng Yue<sup>2*</sup></span><span>Ju Ren<sup>1</sup></span></div>
+    <div class="affiliations"><span><sup>1</sup><span data-zh="清华大学">Tsinghua University</span></span><span><sup>2</sup><span data-zh="中山大学深圳校区">Sun Yat-sen University, Shenzhen Campus</span></span></div>
+    <div class="actions">
+      <a class="pill primary" href="gmopd.pdf" target="_blank" rel="noopener"><svg><use href="#paper"/></svg><span data-zh="论文">Paper</span></a>
+      <a class="pill" href="gmopd-code.zip" download title="Download GMOPD source (.zip)"><svg><use href="#code"/></svg><span data-zh="代码">Code</span></a>
+      <button class="pill" id="cite" type="button" aria-haspopup="dialog"><svg><use href="#quote"/></svg>BibTeX</button>
+    </div>
+  </div>
+  <figure class="hero">
+    <div class="scene">
+      <svg id="diagram" viewBox="0 0 1100 322" role="group" aria-label="Teacher-specific rank gates combine six domains into one student"></svg>
+      <div class="labels">
+        <span data-zh="领域教师">Domain teachers</span>
+        <span data-zh="自适应秩门控">Adaptive rank gate</span>
+        <span data-zh="共享学生模型">Shared student</span>
+      </div>
+      <button id="motion" aria-label="Pause animation" type="button"><svg><use href="#pause"/></svg></button>
+    </div>
+    <figcaption data-zh="GMOPD 让每位教师只调整一组低秩分量，将不同领域的能力整合进一个可独立部署的学生模型。">GMOPD learns which low-rank components to adapt for each teacher, combining specialized skills in one deployable student.</figcaption>
+  </figure>
+</section>
+<section id="method" class="content">
+  <div class="split">
+    <h2 data-zh="摘要">Abstract</h2>
+    <div>
+      <p class="lead" data-zh="教师在自己的领域变得更强，为什么合并后的学生有时反而更弱？">Why can stronger teachers produce a weaker student?</p>
+      <p data-zh="在在线策略蒸馏中，教师为学生自己生成的回复提供逐词元反馈。学生适应一位教师后，生成的回复可能在其他教师看来极不可能。分布重叠减少，其他领域的反馈就更难用于学习。">In on-policy distillation, teachers give feedback on responses the student generates. After adapting to one specialist, the student can start producing responses that other teachers consider unlikely. This loss of overlap makes their feedback harder to learn from.</p>
+      <p data-zh="GMOPD 学习一个能快速适应各位教师的共享起点。每位教师只临时调整一组秩门控，共享低秩矩阵则从所有领域学习。论文在六项基准上评测了三种规模的 Qwen3，并将教师池扩大到 20 位专家。">GMOPD learns a shared starting point that adapts quickly to each teacher. Each specialist temporarily changes a small set of rank gates, while the shared low-rank matrices learn from all domains. The paper evaluates three Qwen3 model sizes on six benchmarks and scales the teacher pool to 20 specialists.</p>
+    </div>
+  </div>
+  <div class="method-block">
+    <h2 data-zh="门控如何学习">How the gate learns</h2>
+    <div class="steps">
+      <div id="phases">
+        <button aria-pressed="true" data-stage="0"><span data-zh="从共享学生采样">Sample from the shared student</span><span data-zh="学生生成回复，对应领域的冻结教师为每个词元打分。以两者的对数概率差估计反向 KL。">The student generates a response. The frozen domain teacher scores its tokens, giving a reverse KL estimate from the difference in log probabilities.</span></button>
+        <button aria-pressed="false" data-stage="1"><span data-zh="只适配秩门控">Adapt only the rank gate</span><span data-zh="每个领域从相同的门控起点出发做一步更新。保持基座和低秩矩阵 A、B 固定，门控值决定各秩分量的贡献。">Each teacher takes one step from the same gate. The gate scales individual rank components while the base weights and both LoRA matrices stay fixed.</span></button>
+        <button aria-pressed="false" data-stage="2"><span data-zh="在独立批次上评估">Evaluate on fresh prompts</span><span data-zh="从适配后的学生重新采样，用元梯度更新共享门控。A、B 则由所有领域适配前的损失更新。">New responses from the adapted student train the shared gate through a meta-gradient. The shared matrices learn from the pre-adaptation loss across teachers.</span></button>
+      </div>
+      <div class="formula" aria-live="polite">
+        <div id="formula-name"></div>
+        <div id="ranks" aria-hidden="true"></div>
+        <div id="equation"></div>
+        <div id="formula-note"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="results" class="content">
+  <div class="section-heading"><h2 data-zh="实验结果">Results</h2>
+    <div class="switch" role="group" aria-label="Qwen3 model size">
+      <button aria-pressed="false" data-model="4">4B</button>
+      <button aria-pressed="false" data-model="8">8B</button>
+      <button aria-pressed="true" data-model="30">30B-A3B</button>
+    </div>
+  </div>
+  <p id="finding" aria-live="polite"></p>
+  <div id="legend"></div>
+  <div id="plot"></div>
+  <p class="note" id="source"></p>
+  <details>
+    <summary data-zh="完整基准对比">All benchmark scores</summary>
+    <div tabindex="0" class="table-wrap"><table id="scores"></table></div>
+  </details>
+  <div class="split metric">
+    <h3 data-zh="教师恢复率">Teacher recovery</h3>
+    <p data-zh="用学生相对初始模型的得分增益，除以对应领域教师的增益。1.0 表示与教师持平。论文分别计算六个领域的恢复率，再取平均。">Divide the student’s gain over the initial model by the domain teacher’s gain over that same model. A value of 1.0 matches the teacher. The paper averages these ratios across six domains.</p>
+  </div>
+</section>
+<section id="citation" class="content">
+  <div class="section-heading"><h2 data-zh="引用">Citation</h2><button class="pill copy"><svg><use href="#copy"/></svg><span data-zh="复制 BibTeX">Copy BibTeX</span></button></div>
+  <pre tabindex="0"><code id="bib">@inproceedings{hua2027gmopd,
+  title     = {Multi-Teacher On-Policy Distillation via Gated Meta-Learning},
+  author    = {Hua, Xingyuan and Yue, Sheng and Ren, Ju},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2027}
+}</code></pre>
+  <p class="note">* <span data-zh="通讯作者">Correspondence</span> · <a href="mailto:yuesh5@mail.sysu.edu.cn">yuesh5@mail.sysu.edu.cn</a></p>
+</section>
+</main>
+<footer><a href="#overview" class="brand"><img src="mark.svg" width="25" height="25" alt="">GMOPD</a><div><span data-zh="页面设计参考">Page design inspired by</span> <a href="https://nerfies.github.io/">Nerfies</a> &amp; <a href="https://github.com/eliahuhorwitz/Academic-project-page-template">Academic Project Page</a></div></footer>
+<dialog aria-labelledby="cite-title">
+  <div class="section-heading"><h2 id="cite-title" data-zh="引用 GMOPD">Cite GMOPD</h2><button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <pre tabindex="0"><code></code></pre>
+  <button class="pill primary copy"><svg><use href="#copy"/></svg><span data-zh="复制 BibTeX">Copy BibTeX</span></button>
+</dialog>
+</body>
+</html>
