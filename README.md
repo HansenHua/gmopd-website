@@ -3,11 +3,11 @@
 **Multi-Teacher On-Policy Distillation via Gated Meta-Learning**  
 Xingyuan Hua, Sheng Yue, and Ju Ren
 
-[Project website](https://hansenhua.github.io/gmopd-website/) · [Paper (PDF)](gmopd.pdf) · [Training code (ZIP)](gmopd-code.zip)
+[Project website](https://hansenhua.github.io/gmopd-website/) · [Paper (PDF)](gmopd.pdf) · [Training code](https://github.com/HansenHua/GMOPD)
 
 The bilingual project page illustrates how GMOPD combines teacher-specific rank gates with a shared low-rank update. Its interactive charts show results across six domains from Tables 4–6 of the paper.
 
-The code archive contains a snapshot of the training implementation. Model weights and the upstream `verl` framework are separate dependencies. See the README in the archive for setup instructions.
+The [GMOPD repository](https://github.com/HansenHua/GMOPD#readme) contains the training implementation, configuration examples, tests, and setup instructions.
 
 ## Local preview
 
